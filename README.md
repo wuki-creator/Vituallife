@@ -20,6 +20,23 @@
 
 ![Prediction errors on held-out records and the synthetic recovery control](paper/Fig3.png)
 
+## 控制条件与时间顺序
+
+在 20 步周期内比较相同的 8 个随机种子。形变幅度指最后 5 个周期内，群体平均长宽比的最大值减去最小值。下表取 8 个种子的中位数。
+
+| 保持不变的量 | 相对脉宽 5% | 相对脉宽 20% | 同时发生的变化 |
+| --- | ---: | ---: | --- |
+| 每步平均输入约 0.105 | 0.05894 | 0.01040 | 脉冲展宽时峰值降低 |
+| 峰值 0.419 | 0.02401 | 0.04207 | 脉冲展宽时总量增加，形变在 7.5% 处最低 |
+
+![固定均值和固定峰值的对照](extensions/figures/Fig4.png)
+
+将一个不对称双峰序列按时间反转，保持峰值、总量和功率谱相同。8 对模拟中，反序组形变都更大。逐对计算相对增幅后，中位数为 19.45%。快、慢通道和形变更新都读取历史。功率谱丢失了顺序信息，因此不能单靠它推断模型形变。
+
+![相同功率谱下的顺序对照](extensions/figures/Fig5.png)
+
+新增 80 次运行包括 56 次固定峰值扫描、16 次顺序对照和 8 次默认条件回放。回放用于跟踪完整细胞，不能作为额外的独立生物样本。[逐种子结果](extensions/results/response.csv) 和 [相位汇总](extensions/results/phase_medians.csv) 可直接检查。相位滞后按周期比例存储。
+
 ## Reproduction
 
 Use Node.js 22 or newer, Python 3.12 and Lean via elan. From a local checkout run
@@ -42,6 +59,21 @@ The image archives total about 180 MB. The two calcium files and three image arc
 The script `sensitivity.py` also executes the primary forecast. Only training data select the scale (1, 2 or 4 frames). Held-out rows are overlapping transitions. They must not be treated as independent donors. Each movie is held out once per outcome. Calcium files use separate histories before and after the midpoint. A positive gain means lower test RMSE than baseline. Morphology uses the history of centroid displacement, and calcium uses the history of fluorescence. Neither proxy is an observed Gaussian stimulus.
 
 The 96 default simulations and 168 waveform runs share the same code as the interactive model. `spectral.py` verifies Parseval's identity, uses the final five cycles, and computes phase lags and power fractions. `report_data.py` rebuilds the offline values in the UI. `figures.py` rebuilds all three figures, including outlines from the original microscopy annotations. The Gaussian control in the historical comparison uses a different activity equation and a different order of averaging.
+
+### Additional controls and offline guide
+
+After the steps above, run these commands from the same directory.
+
+```sh
+python -m pip install -r extensions/requirements.txt
+node extensions/controls.cjs
+python extensions/analyse.py
+python extensions/plots.py
+npm install --no-save --package-lock=false --ignore-scripts d3@7.9.0
+python extensions/guide.py
+```
+
+Open `cache/v3/gallery.html` offline to switch between the 14 precomputed conditions and browse five new figures. Matplotlib renders figures 4, 5 and 7. Vega-Lite renders figures 6 and 8. The page embeds D3, its license, input samples and plot images. The exports in `extensions/figures` include SVG and PDF versions. The optional `--d3` and `--out` arguments select the local D3 package directory and destination file.
 
 ## Scope and attribution
 

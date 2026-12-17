@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>脉宽、相位与形变 · Vituallife 算法图解</title>
+<style>
+:root{--ink:#14364a;--sea:#006e64;--orange:#b74e1a;--muted:#526974;--line:#d5e2e2}*{box-sizing:border-box}
+body{margin:0;background:#f7f9f7;color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;line-height:1.75;font-size:15px}main,header{max-width:1110px;margin:auto;padding:0 32px}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);height:70px}
+header b{font-size:16px;letter-spacing:.04em;display:flex;align-items:center;gap:10px}header svg{width:38px}
+header span,.eyebrow{color:var(--sea);font-size:12px;letter-spacing:.15em;font-weight:bold}h1{font-size:clamp(28px,4.1vw,43px);line-height:1.32;margin:10px 0 13px;letter-spacing:-.025em}p{margin:.5em 0;color:#38576a}article{padding:36px 0 10px}
+.lede{max-width:870px;font-size:16px}h2{font-size:23px;line-height:1.5;margin:0 0 14px}h3{font-size:17px;margin:0 0 5px}button,input{accent-color:var(--sea);font:inherit;cursor:pointer}button{border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 15px;border-radius:7px;font-size:14px}
+button:hover{border-color:#568983}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}.exp{background:white;border:1px solid var(--line);border-radius:13px;padding:24px;margin:15px 0 38px}
+.row,.opts,.tags{display:flex;flex-wrap:wrap;align-items:center;gap:9px}.row{justify-content:space-between}.row h2{margin:0}.ctrl{display:flex;gap:24px;align-items:center;flex-wrap:wrap;background:#f3f7f5;padding:12px 16px;border-radius:8px;margin:18px 0}.ctrl label{display:flex;gap:12px;align-items:center}.ctrl input{width:clamp(110px,20vw,235px)}
+#ratio{font-weight:700;min-width:42px;color:var(--sea)}#read{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.chart svg{display:block;width:100%;height:auto}.chart b{font-size:14px}.tick text{font:12px system-ui;fill:#4d6673}.tick line{stroke:#dbe7e6;stroke-dasharray:2 3}
+.note{border-left:4px solid var(--sea);padding:7px 15px;margin-top:10px;background:#f2f8f5;font-size:14px}small,.caption{color:var(--muted);font-size:12px}.steps{border-bottom:1px solid var(--line);margin-bottom:30px}.step{display:grid;grid-template-columns:56px 1fr;gap:12px;border-top:1px solid var(--line);padding:19px 0}.step i{font:italic 27px Georgia;color:var(--sea)}.step p{margin:4px 0 7px}.math{display:inline-block;background:#e9f2ef;padding:4px 11px;border-radius:6px;font:16px/1.6 Cambria,Georgia,serif;color:#155949}.tags{margin:12px 0}.view{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr);align-items:center;gap:24px}.view img{display:block;width:100%;background:white}.view aside{font-size:14px}.view strong{color:var(--sea);font-size:17px}footer{font-size:13px;color:var(--muted);padding:24px 0 42px;border-top:1px solid var(--line)}a{color:var(--sea);text-underline-offset:3px}
+@media(max-width:750px){header,main{padding:0 15px}.exp{padding:15px}.grid,.view{grid-template-columns:1fr}.step{grid-template-columns:32px 1fr;gap:5px}.ctrl{gap:10px}.view aside{order:-1}.tags button{padding:7px 8px}header span{font-size:10px}article{padding-top:22px}}
+@media print{.exp,.step{break-inside:avoid}button{display:none}body{background:white}}
+</style>
+</head><body><header><b><svg viewBox="0 0 46 28" aria-hidden="true"><path d="M0 24C14 24 12 3 22 3S31 24 46 24" fill="none" stroke="#00786b" stroke-width="3"/><circle cx="22" cy="4" r="4" fill="#bd5421"/></svg>Vituallife</b><span>算法图解　/　03</span></header>
+<main><article><div class="eyebrow">信号 · 响应 · 形态</div><h1>脉冲越窄，细胞就变形越大吗？</h1>
+<p class="lede">先看实验固定了什么。在这个模型里，固定每周期总输入，窄脉冲会带来更强的形变。固定峰值后，把脉宽从周期的 5% 增加到 20%，形变反而从 0.0240 增至 0.0421。</p></article>
+<section class="exp"><div class="row"><h2>动手比较两种控制条件</h2><div class="opts" role="group" aria-label="选择控制条件"><button id="FixedMean" aria-pressed="true">固定平均输入</button><button id="FixedPeak" aria-pressed="false">固定峰值</button></div></div>
+<div class="ctrl"><label>脉宽 σ/T <input type="range" id="width" min="0" max="6" value="0" step="1"><output id="ratio" for="width"></output></label><span id="read"></span></div>
+<div class="grid"><div class="chart"><b>单周期外部输入</b><div id="wave"></div></div><div class="chart"><b>平均长宽比的峰谷差</b><div id="deform"></div></div></div>
+<div class="note" id="message" aria-live="polite"></div>
+<p class="caption">D3.js 读取本地实验结果。每周期 20 步，共 7 个脉宽，每种设置 8 个随机种子。右图圆点为各组中位数，细竖线表示种子范围，浅灰线表示另一组。滑块切换已有计算结果。</p></section>
+<h2>算法怎样把信号变成形变</h2>
+<div class="steps">
+<div class="step"><i>01</i><div><h3>分别固定总量和峰值，观察脉宽的作用</h3><p>把周期想成两次心跳之间的间隔。T 控制间隔，σ 控制每次脉冲有多宽。固定总量时，脉冲越窄，峰值越高。固定峰值时，脉冲越宽，持续输入越多。两组只能分别排除一种解释。</p><span class="math">G(k) = A exp[−(k − T/2)² / (2σ²)]</span><p class="caption">取周期内第 1 至 T 步，距中心超过 4σ 的点置零。按设定调整峰高 A，再将输入量化到千分位，重复这个周期。固定均值组因此会有微小的舍入差异。</p></div></div>
+<div class="step"><i>02</i><div><h3>同一个输入，分两种时间尺度读取</h3><p>快通道 F 给当前值一半权重，前两步各占四分之一。慢通道 S 取最近八步均值。每个细胞都有固定权重 w，决定更依赖哪一路。两路的历史只调整增益，当前输入 u 为零时兴奋度 a 一定为零。</p><span class="math">m = wF + (1 − w)S　　a ≈ clip[u(0.70 + 0.45E)(0.5 + m)]</span><p class="caption">E 是模拟能量，clip 把输出限制在 0 到 1。代码按千分位量化，中间除法向下取整。</p></div></div>
+<div class="step"><i>03</i><div><h3>活动随输入变化，形状逐步跟上</h3><p>每一步只补上当前形变 d 与目标 a 之间的一部分差。假设 d 为 0.20、a 为 0.60、u 为 0.80，下一步的 d 就是 0.28。停止输入后活动归零，形态停在 0.28。长宽比由两条椭圆轴计算，接触力仍基于圆形半径。</p><span class="math">d′ ≈ d + u(a − d)/4　　R = (1 + 0.625d) / (1 − d/4.2)</span></div></div>
+<div class="step"><i>04</i><div><h3>傅里叶变换同时保留功率和相位</h3><p>功率说明哪些频率贡献大，相位说明各频率成分在时间上怎样排列。把双峰信号倒过来播放，两组输入的峰值、总量和功率谱都相同，形变却不同。图 5 给出了这个反例。</p><span class="math">H = 1 − P(1/T) / ∑<sub>f &gt; 0</sub>P(f)　　L = −arg(Y₁ X₁*) / (2π)</span><p class="caption">H 为高次谐波功率占比。L 是基频相位差折算成的周期比例。它描述一个频率分量，不能直接当作两个波峰的间隔。</p></div></div>
+<div class="step"><i>05</i><div><h3>让没看过的数据决定模型有没有用</h3><p>基线使用当前代理量和上一步变化。再分别加入高斯、指数、余弦或方窗滤波值，预测下一步。每次用一段视频训练、另一段测试。钙记录则以前半段训练、后半段测试。形态代理量是质心位移，钙信号代理量是当前荧光值。</p><span class="math">误差降幅 = 100 × (1 − RMSE<sub>增强模型</sub> / RMSE<sub>基线</sub>) %</span><p>正值表示预测改善。高斯核在 14 项中有 6 项优于基线，仅 2 项在所有候选中最优。真实数据缺少独立记录的外加高斯刺激，因此只能检验预测关系。</p></div></div>
+</div>
+<h2>五张新图，逐项查证</h2><section class="exp"><div class="tags" id="tabs" role="group" aria-label="切换结果图"></div>
+<div class="view"><img id="figure" alt=""><aside id="explain"></aside></div><p class="caption">图 4、5、7 使用 Matplotlib。图 6、8 使用 Vega-Lite。完整矢量图与源数据收录于复现包。</p></section>
+<footer>模型与测试可在 <a href="https://github.com/wuki-creator/Vituallife">GitHub 仓库</a> 查阅。数据来自 <a href="https://celltrackingchallenge.net/annotations/">Cell Tracking Challenge</a> 和 Briggs 的 <a href="https://github.com/jenniferkbriggs/Functional_and_Structural_Networks">胰岛记录 A</a>、<a href="https://github.com/jenniferkbriggs/Islet_Heterogeneity">示例 B</a>。两份记录的供体独立性未知。没有进行新的生物实验。</footer>
+</main>
+<script>/*D3LIB*/</script>
+<script>
+const runs=/*RUNS*/,images=/*IMAGES*/;
+const by=id=>document.getElementById(id);
+let arm='FixedMean';
+const ink='#14364a',teal='#00786b',rust='#b75019';
+function base(id,x,y,tickX,tickY,title){
+ const svg=d3.select('#'+id).html('').append('svg').attr('viewBox','0 0 440 241').attr('role','img').attr('aria-label',title);
+ svg.append('g').attr('transform','translate(52,0)').call(d3.axisLeft(y).tickValues(tickY).tickSize(-367).tickPadding(7));
+ svg.append('g').attr('transform','translate(0,198)').call(d3.axisBottom(x).tickValues(tickX).tickSize(0).tickPadding(9));
+ svg.selectAll('.domain').remove();
+ svg.append('text').attr('x',232).attr('y',237).attr('text-anchor','middle').attr('font-size',12).attr('fill',ink).text(title);
+ return svg;
+}
+function update(){
+ const i=+by('width').value,v=runs[arm][i],fixed=arm==='FixedMean',color=fixed?teal:rust;
+ by('width').setAttribute('aria-valuetext',v.w+'%');
+ by('ratio').textContent=v.w+'%';
+ by('read').textContent='峰值 '+v.peak.toFixed(3)+'　均值 '+v.mean.toFixed(4)+'　高次谐波 '+(v.H*100).toFixed(2)+'%';
+ for(const a of Object.keys(runs))by(a).setAttribute('aria-pressed',String(arm===a));
+ const x=d3.scaleLinear().domain([1,20]).range([52,419]),y=d3.scaleLinear().domain([0,.9]).range([198,15]);
+ const s=base('wave',x,y,[1,5,10,15,20],[0,.3,.6,.9],'周期内的时间步');
+ const ln=d3.line().x((d,i)=>x(i+1)).y(y);
+ s.append('path').attr('d',d3.area().x((d,i)=>x(i+1)).y0(y(0)).y1(y)(v.u)).attr('fill',color).attr('opacity',.08);
+ s.append('path').attr('d',ln(v.u)).attr('stroke',color).attr('stroke-width',2.8).attr('fill','none');
+ s.append('circle').attr('cx',x(10)).attr('cy',y(v.peak)).attr('r',4.5).attr('fill',color);
+ const xx=d3.scaleLinear().domain([5,20]).range([52,419]),yy=d3.scaleLinear().domain([0,.067]).range([198,15]);
+ const g=base('deform',xx,yy,[5,7.5,10,12.5,15,17.5,20],[0,.02,.04,.06],'相对脉宽 (%)');
+ for(const a of [fixed?'FixedPeak':'FixedMean',arm])g.append('path').attr('d',d3.line().x(d=>xx(d.w)).y(d=>yy(d.mid))(runs[a])).attr('stroke',a===arm?color:'#a5b9c1').attr('stroke-width',a===arm?2.5:1.4).attr('stroke-dasharray',a===arm?'':'5,3').attr('fill','none');
+ for(const [idx,d] of runs[arm].entries()){
+   g.append('line').attr('x1',xx(d.w)).attr('x2',xx(d.w)).attr('y1',yy(d.lo)).attr('y2',yy(d.hi)).attr('stroke',ink).attr('stroke-width',2);
+   g.append('circle').attr('cx',xx(d.w)).attr('cy',yy(d.mid)).attr('r',i===idx?6:3.6).attr('fill',color).attr('stroke','white').attr('stroke-width',1.3).append('title').text(d.w+'% · '+d.mid.toFixed(5));}
+ g.append('text').attr('x',xx(v.w)+(i===0?8:i===6?-8:0)).attr('y',yy(v.mid)-12).attr('text-anchor',i===0?'start':i===6?'end':'middle').attr('fill',color).attr('font-size',13).attr('font-weight',700).text(v.mid.toFixed(4));
+ by('message').textContent='当前形变幅度 '+v.mid.toFixed(4)+'。'+(i===2?'此处两组量化后输入相同，可作为校验点。':fixed?'平均输入约为 0.105。把脉冲压窄，同样总量集中在更短的时间里，峰值升高。':'峰值固定为 0.419。脉冲越宽，每周期总输入越大。形变先小幅下降，在 7.5% 附近达到最低值。');
+}
+for(const a of Object.keys(runs))by(a).onclick=()=>{arm=a;update()};
+by('width').oninput=update;update();
+const info=[
+['匹配条件','固定什么会改变结论？','看右下角。绿色曲线固定平均输入，橙色曲线固定峰值。两个条件在 10% 脉宽处相交。','原先相关系数为 +1 的结论只适用于固定平均输入的扫描。固定峰值后，8 个种子中的秩相关系数介于 −0.964 和 −0.893。'],
+['时间反转','功率相同，形变也一样吗？','输入先高后低和先低后高，功率谱完全重合。八个配对种子里，逆序组形变幅度都更大。','按每个种子先算相对差，再取中位数，增幅为 19.45%。只看功率会丢掉顺序。'],
+['相位延迟','活动先变，形态随后','两张热图的颜色范围不同，数字均为周期百分比。在周期 20 步且脉宽为 10% 时，活动落后 0.86%，形态落后 23.81%。','活动直接乘当前输入，形态则保留过去的形变。这是模型更新规则产生的差异。'],
+['细胞差异','平均值接近，个体也接近吗？','2,139 条完整模拟轨迹中，处于半幅以上的比例都是 20%。记录 B 的中位数也约为 20%，但其中间一半分布在 15.75% 至 28.12%。','看右图。将每个细胞与其余细胞的均值比较，可以避免把它自己的信号算进参照。模拟群体仍然过于同步。'],
+['留出预测','换一种滤波器，预测会更准吗？','每行是一个留出测试。绿为改善，橙为恶化。颜色在正负 2% 处饱和，具体变化请读数字。右侧是正则化模型与对应基线的比较。','MSC 第二段只有 14 个可用转移，用它训练时外推不稳。两份钙记录的高斯模型误差都高于基线。']];
+function pick(i){
+ const it=info[i];by('figure').src=images[i];by('figure').alt=it[1];
+ by('explain').innerHTML='<strong>'+it[1]+'</strong><p>'+it[2]+'</p><p>'+it[3]+'</p>';
+ [...by('tabs').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+}
+info.forEach((it,i)=>{const b=document.createElement('button');b.textContent='图 '+(4+i)+' · '+it[0];b.onclick=()=>pick(i);by('tabs').append(b)});pick(1);
+</script></body></html>

@@ -23,3 +23,9 @@ article.py
 paper/Fig2.*
 results/examples.csv
 results/dynamics.csv
+extensions/figures/*
+!extensions/figures/Fig4.png
+!extensions/figures/Fig5.png
+extensions/results/controls.csv
+extensions/results/heterogeneity.csv
+node_modules/
