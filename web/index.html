@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>虚拟生命体 · 高斯驱动与形态</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rhythm.css">
+  <script defer src="rhythm.js"></script>
+  <script defer src="operator.js"></script>
+  <script defer src="simulation.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="measures.js"></script>
+  <script defer src="atlas.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#workbench">跳到仿真工作台</a>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#workbench" aria-label="生命动力学工作台">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span><strong>生命动力学</strong><small>VIRTUAL LIFE LAB</small></span>
+      </a>
+      <nav class="navigation" aria-label="工作台导航">
+        <a class="nav-link" href="#workbench" data-nav="workbench" aria-current="location"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg>仿真工作台</a>
+        <a class="nav-link" href="#spectrum" data-nav="spectrum"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12v2M7 8v10M11 3v18M15 6v12M19 10v5M22 12v2"/></svg>频谱与形态</a>
+        <a class="nav-link" href="#benchmark" data-nav="benchmark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 20h18M5 16V9h3v7zM12 16V4h3v12zM19 16v-5"/></svg>真实数据对照</a>
+        <a class="nav-link" href="#history" data-nav="history"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4v16h18 M6 14l5-5 4 3 6-7"/></svg>演化记录</a>
+        <button class="nav-link" type="button" data-open-model><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M19 3H6l7 9-7 9h13 M17 9l4 6m0-6-4 6"/></svg>模型说明</button>
+      </nav>
+      <div class="source-card">
+        <span class="source-dot" aria-hidden="true"></span>
+        <div><strong>合成组织</strong><small>二维仿真 · 本地运行</small></div>
+      </div>
+    </aside>
+
+    <main class="workspace" id="workbench" data-screen-label="01 组织动力学工作台">
+      <header class="topbar">
+        <div class="breadcrumb"><span>虚拟组织</span><span aria-hidden="true">/</span><strong>仿真工作台</strong></div>
+        <span class="data-badge"><i aria-hidden="true"></i>合成数据演示</span>
+      </header>
+
+      <div class="main-content">
+        <section class="intro" aria-labelledby="page-title">
+          <div>
+            <h1 id="page-title">虚拟生命体</h1>
+            <p class="intro-copy">点击运行发送周期性高斯信号。信号为零时，细胞立即静止。</p>
+          </div>
+          <div class="run-controls" aria-label="仿真播放">
+            <div class="clock"><span id="run-dot" aria-hidden="true"></span><span id="run-state">已暂停</span><output id="time">0.0 h</output></div>
+            <button id="play" class="button button-primary" type="button"><span id="play-icon" class="play-icon" aria-hidden="true"></span><span id="play-label">运行</span></button>
+            <button id="step" class="button button-secondary" type="button" title="推进一个 0.2 小时时间步">单步</button>
+            <button id="reset" class="button button-secondary" type="button" title="恢复基准供给与初始组织">重置</button>
+          </div>
+        </section>
+
+        <div class="work-grid">
+          <section class="panel viewer-panel" aria-labelledby="viewer-title">
+            <header class="panel-header">
+              <div><h2 id="viewer-title">组织视野</h2><p id="rhythm-status">等待刺激</p></div>
+              <div class="segmented" role="group" aria-label="图层">
+                <button type="button" data-layer="activity" aria-pressed="true">兴奋度</button>
+                <button type="button" data-layer="cells" aria-pressed="false">细胞</button>
+                <button type="button" data-layer="nutrient" aria-pressed="false">营养场</button>
+                <button type="button" data-layer="overlay" aria-pressed="false">叠加</button>
+              </div>
+            </header>
+            <div class="scope" id="scope">
+              <canvas id="tissue" aria-label="模拟组织与营养场。可点击细胞，或用细胞详情中的按钮浏览。"></canvas>
+              <div class="scope-tag" id="scope-tag">组织兴奋度 0%</div>
+              <div class="view-tools" role="group" aria-label="视图缩放">
+                <button type="button" id="zoom-out" title="缩小" aria-label="缩小">−</button>
+                <button type="button" id="zoom-home" title="重置视野" aria-label="重置视野"><span id="zoom-value">100%</span></button>
+                <button type="button" id="zoom-in" title="放大" aria-label="放大">+</button>
+              </div>
+            </div>
+            <div class="viewer-footer" id="tissue-legend">
+              <div class="legend" id="cell-legend">
+                <span><i class="metric-dot stable"></i>稳定</span>
+                <span><i class="metric-dot dividing"></i>增殖倾向</span>
+                <span><i class="metric-dot stressed"></i>低营养</span>
+              </div>
+              <div class="field-legend" id="field-legend"><span>营养 0%</span><i></i><span>100%</span></div>
+            </div>
+            <section class="rhythm-trace" aria-label="最近 24 个模拟小时的信号">
+              <div class="trace-keys">
+                <span>刺激 <b id="input-value">0%</b></span>
+                <span>预期 <b id="expected-value">0%</b></span>
+                <span>组织响应 <b id="activity-value">0%</b></span>
+              </div>
+              <canvas id="pulse-chart" aria-label="高斯刺激、基于历史波峰的预期和细胞平均兴奋度，竖线标记漏拍"></canvas>
+            </section>
+          </section>
+
+          <aside class="panel rhythm-panel" aria-labelledby="rhythm-title">
+            <header class="panel-header">
+              <h2 id="rhythm-title">高斯脉冲</h2>
+              <button type="button" class="button button-secondary" id="pulse-switch">停止刺激</button>
+            </header>
+            <div class="control-body">
+              <div class="slider-field">
+                <label for="pulse-amplitude">幅度 A</label><output id="amplitude-value" for="pulse-amplitude"></output>
+                <input id="pulse-amplitude" type="range" min="0" max="100" step="5" value="90">
+              </div>
+              <div class="slider-field">
+                <label for="pulse-period">周期 T</label><output id="period-value" for="pulse-period"></output>
+                <input id="pulse-period" type="range" min="2.4" max="8" step="0.2" value="4">
+              </div>
+              <div class="slider-field">
+                <label for="pulse-width">脉宽 σ</label><output id="width-value" for="pulse-width"></output>
+                <input id="pulse-width" type="range" min="0.2" max="0.6" step="0.2" value="0.4">
+              </div>
+              <div class="speed-row"><label for="speed">播放速度</label><select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+            </div>
+            <div class="rhythm-memory">
+              <h2>节律观察器</h2>
+              <dl>
+                <div><dt>学习到的周期</dt><dd id="learned-period">—</dd></div>
+                <div><dt>记忆强度</dt><dd id="memory-strength">0%</dd></div>
+                <div><dt>下次预期波峰</dt><dd id="forecast-time">—</dd></div>
+              </dl>
+              <p class="read-only">预期仅供观察，不会驱动细胞。</p>
+              <button type="button" id="omit-pulse" class="button button-primary" disabled>跳过一拍</button>
+              <p id="omission" role="status"></p>
+              <p id="miss-result" hidden></p>
+            </div>
+            <p class="rhythm-note">响应为无量纲模拟值，不能据此推断意识。<button type="button" class="link-button" data-open-model>查看指标与公式 ↗</button></p>
+          </aside>
+        </div>
+
+        <section class="metrics" aria-label="当前仿真指标">
+          <div class="metric"><div><span class="metric-dot stable"></span>活细胞</div><strong id="live-value">—</strong><small id="live-detail">初始组织</small></div>
+          <div class="metric"><div><span class="metric-dot nutrition"></span>平均营养</div><strong id="nutrient-value">—</strong><small>活细胞位置的平均值</small></div>
+          <div class="metric"><div><span class="metric-dot dividing"></span>累计分裂</div><strong id="birth-value">—</strong><small>每次净增加 1 个细胞</small></div>
+          <div class="metric"><div><span class="metric-dot death"></span>累计死亡</div><strong id="death-value">—</strong><small>每次减少 1 个活细胞</small></div>
+        </section>
+
+        <section class="metrics" aria-label="细胞属性和行为">
+          <div class="metric"><div>平均能量</div><strong id="energy-value">—</strong><small>活细胞能量均值，范围 0 到 1</small></div>
+          <div class="metric"><div>兴奋度标准差</div><strong id="spread-value">—</strong><small>同一时刻的细胞间差异</small></div>
+          <div class="metric"><div>平均迁移速度</div><strong id="velocity-value">—</strong><small>模拟 μm/h，排除分裂位移</small></div>
+          <div class="metric"><div>累计输入</div><strong id="dose-time">—</strong><small>∑ u Δt，模拟小时</small></div>
+        </section>
+
+        <section id="spectrum" class="panel comparison atlas">
+          <div class="atlas-head"><h2>脉冲频谱与细胞形态</h2><span>离线扫描 · 168 次模拟</span></div>
+          <p>选择周期和脉宽，比较等平均输入下的频谱与形变。每种组合取 8 个随机种子的中位数。这里的参数只切换已计算的结果。</p>
+          <div class="atlas-picks">
+            <label>周期 <select id="s-period"><option>16</option><option selected>20</option><option>24</option></select> 步</label>
+            <label>相对脉宽 σ/T <input id="s-width" type="range" min="0" max="6" step="1" value="2"><output id="s-ratio"></output></label>
+          </div>
+          <div id="atlas-charts"></div>
+          <div class="inline-state">当前仿真 <span>平均长宽比 <b id="live-aspect">1.000</b></span><span>相对面积 <b id="live-area">1.000</b></span></div>
+          <p>形态由椭圆模型计算。缩窄脉宽时，峰值和高次谐波占比一起升高，当前模拟无法单独识别两者的效应。</p>
+        </section>
+        <details class="panel comparison" id="benchmark" open>
+          <summary>真实记录的下一步预测 <span>3 套形态数据 · 2 份钙信号 · 14 项留出测试</span></summary>
+          <p>下表为高斯核相对基线的预测误差降幅。正数代表误差下降，负数代表误差上升。基线包含上一时刻的变化及当前输入代理量。形态数据使用移动速度，钙记录使用当前荧光值。</p>
+          <div id="fold-table"></div>
+          <p>高斯核在 14 项中有 2 项误差最低。MSC 的第二段视频只有 14 个可评估点，估计很不稳定。公开数据没有同步记录外加高斯刺激，无法据此确定生物驱动机制。</p>
+        </details>
+        <details class="panel comparison" id="legacy">
+          <summary>旧版单增益模型与胰岛钙成像对照 <span>历史实验 · 6 组 × 16 个种子</span></summary>
+          <p>按每条轨迹的最小值和最大值归一化，再比较平均分位数曲线。距离 D 越小，活动值的分布越接近。下表取各组 16 次模拟的中位数，调整上方控件不会更改离线结果。</p>
+          <table>
+            <thead><tr><th>输入</th><th>记录 A · D</th><th>记录 B · D</th><th>细胞间相关性</th></tr></thead>
+            <tbody>
+              <tr><th>无输入</th><td>0.3889</td><td>0.3035</td><td>无变化，未定义</td></tr>
+              <tr><th>恒定</th><td>0.1230</td><td>0.1764</td><td>0.0742</td></tr>
+              <tr><th>方波</th><td>0.2662</td><td>0.2250</td><td>0.9999</td></tr>
+              <tr><th>升余弦</th><td>0.1621</td><td>0.2001</td><td>0.9999</td></tr>
+              <tr><th>重排高斯</th><td>0.1683</td><td>0.1236</td><td>0.9999</td></tr>
+              <tr class="selected-arm"><th>周期高斯</th><td>0.1683</td><td>0.1236</td><td>0.9999</td></tr>
+            </tbody>
+          </table>
+          <p>默认高斯信号比无输入和等总量方波更接近两份记录的活动分布。实测的细胞间相关性分别为 0.7012 和 0.8663，模拟过于同步。分布距离不反映时间顺序，无法验证迁移、分裂或死亡。</p>
+          <p>数据来源为 Briggs 的 <a target="_blank" rel="noopener noreferrer" href="https://github.com/jenniferkbriggs/Functional_and_Structural_Networks/blob/ddd8bb190b9d5de8d985917d1920aba384580c7d/ExampleData/experimental/exampleCA.csv">记录 A（50 条轨迹）</a> 和 <a target="_blank" rel="noopener noreferrer" href="https://github.com/jenniferkbriggs/Islet_Heterogeneity/blob/976d984ae3fea24e2624b076e771beaed0399736/Examples/Calcium.csv">示例 B（25 条轨迹）</a>。供体独立性未知。</p>
+        </details>
+        <div class="work-grid detail-grid">
+            <section class="panel controls" aria-labelledby="conditions-title">
+              <header class="panel-header"><div><h2 id="conditions-title">仿真条件</h2><p>外部供给与细胞运动</p></div></header>
+              <div class="control-body">
+                <div class="presets" role="group" aria-label="供给预设">
+                  <button type="button" data-supply="32" aria-pressed="false">低供给</button>
+                  <button type="button" data-supply="76" aria-pressed="true">基准</button>
+                  <button type="button" data-supply="100" aria-pressed="false">高供给</button>
+                </div>
+                <div class="slider-field">
+                  <label for="supply">营养供给</label><output id="supply-value" for="supply">76%</output>
+                  <input id="supply" type="range" min="0" max="100" step="1" value="76">
+                  <p>改变边界浓度与背景补给。</p>
+                </div>
+                <div class="slider-field">
+                  <label for="mobility">迁移活性</label><output id="mobility-value" for="mobility">100%</output>
+                  <input id="mobility" type="range" min="0" max="160" step="1" value="100">
+                  <p>调整主动迁移强度。</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel cell-panel" aria-labelledby="cell-title">
+              <header class="panel-header">
+                <div><h2 id="cell-title">细胞详情</h2></div>
+                <div class="cell-nav" role="group" aria-label="浏览细胞">
+                  <button type="button" id="cell-prev" aria-label="上一个细胞">‹</button>
+                  <button type="button" id="cell-next" aria-label="下一个细胞">›</button>
+                </div>
+              </header>
+              <div class="cell-body" id="cell-detail">
+                <div class="cell-heading"><strong id="cell-id">—</strong><span id="cell-state" class="cell-badge">—</span></div>
+                <dl class="cell-facts">
+                  <div><dt>局部营养</dt><dd id="cell-food">—</dd></div>
+                  <div><dt>有效龄期</dt><dd id="cell-age">—</dd></div>
+                  <div class="coords"><dt>兴奋度</dt><dd id="cell-activity">—</dd></div>
+                  <div class="coords"><dt>坐标</dt><dd id="cell-coords">—</dd></div>
+                </dl>
+              </div>
+              <p id="cell-empty" class="empty-cell" hidden>点击视野中的细胞查看详情。</p>
+            </section>
+        </div>
+
+        <section id="history" class="history-grid" aria-label="演化记录">
+          <div class="panel chart-panel">
+            <header class="panel-header"><div><h2>演化曲线</h2><p>最近 24 个模拟小时</p></div><div class="chart-legend"><span><i class="metric-dot stable"></i>活细胞</span><span><i class="metric-dot nutrition"></i>平均营养</span></div></header>
+            <div class="chart-wrap"><canvas id="chart" aria-label="活细胞数量和平均营养随模拟时间变化"></canvas></div>
+          </div>
+          <div class="panel event-panel">
+            <header class="panel-header"><div><h2>事件记录</h2><p>最近 6 条</p></div></header>
+            <ul id="event-list" class="event-list" aria-label="最近事件"></ul>
+          </div>
+        </section>
+
+        <footer class="page-footer"><span>模型 · 二维细胞模拟与营养扩散</span><button type="button" class="link-button" data-open-model>查看模型公式 <span aria-hidden="true">↗</span></button></footer>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="model-dialog" aria-labelledby="model-title">
+    <div class="dialog-header"><div><p class="eyebrow">组织动力学</p><h2 id="model-title">模型公式</h2></div><form method="dialog"><button class="button button-secondary" type="submit" aria-label="关闭模型说明">关闭</button></form></div>
+    <div class="dialog-body">
+      <p>用合成细胞与相对营养浓度展示连续演化和随机事件。实时指标取自当前运行。频谱与留出测试使用离线结果。</p>
+      <div class="formula">u(t) = A ∑<sub>k</sub> exp[−(t − t₀ − kT)² / (2σ²)]</div>
+      <dl class="model-defs">
+        <div><dt>高斯脉冲</dt><dd>幅度 A 控制强度，周期 T 决定波峰间隔，σ 控制脉宽。曲线在 ±4σ 截断，调整周期会重新计时。h 为模拟小时。</dd></div>
+        <div><dt>节律记忆</dt><dd>观察器只接收刺激强度。连续三个波峰间隔一致后，按实测间隔预测下一峰。每次命中补回剩余记忆的 65%，漏拍时保留 55%，低于 10% 时遗忘。</dd></div>
+        <div><dt>组织响应</dt><dd>有效输入 u 量化至千分位。快通道取最近三点加权平均（2、1、1），慢通道取最近八点均值，按每个细胞的固定权重混合为 m。兴奋度约为 min(1, u × (0.70 + 0.45 Eᵢ) × (0.5 + m))。紫色预期只记录。</dd></div>
+        <div><dt>漏拍测试</dt><dd>跳过一拍并检查响应。u = 0 时兴奋度与速度归零，营养场、能量、位置、年龄和细胞数冻结。恢复刺激后从新的脉冲开始。</dd></div>
+        <div><dt>形态响应</dt><dd>形变 d 按 d ← d + u(a − d)/4 更新，逐步向下取整到千分位。椭圆两轴放缩为 1 + 0.625d 和 1 − d/4.2。没有输入时，形态保持不变。</dd></div>
+        <div><dt>细胞指标</dt><dd>平均能量为 ΣEᵢ/N。兴奋度标准差为 √[Σ(aᵢ − ā)²/N]。平均迁移速度为事件发生前各细胞移动距离之和除以 NΔt，排除分裂位移。</dd></div>
+      </dl>
+      <div class="formula" aria-label="观测量的变化率等于连续变化加上各事件发生率乘以事件造成的变化">ℒ<sub>u</sub>g(S) = Dg(S)[F(S,u)] + ∑<sub>e</sub> λ<sub>e</sub>(S,u) [g(J<sub>e</sub>(S,u)) − g(S)]</div>
+      <dl class="model-defs">
+        <div><dt>连续演化 F</dt><dd>在等距网格上用有限差分更新扩散、补给和摄取。细胞按局部营养梯度、主动迁移和近邻排斥移动。</dd></div>
+        <div><dt>事件速率 λ</dt><dd>所有连续变化按 uΔt 推进。分裂和死亡的总事件概率为 1 − exp[−u(λ分裂 + λ死亡)Δt]。当 u = 0 时跳过随机抽样。</dd></div>
+        <div><dt>状态更新 J</dt><dd>一次分裂净增加一个活细胞，一次死亡减少一个。更新后的细胞数和位置会改变下一步的摄取。</dd></div>
+        <div><dt>演示参数</dt><dd>时间步 0.2 h。每格按 10 μm 显示，空间尺度和参数均为示意值。活细胞达到 2400 个时暂缓分裂。ASHLAR 对齐与 VirTues 编码可作为真实数据初始化的上游环节。</dd></div>
+      </dl>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -19,3 +19,7 @@ private/
 paper/preview/
 paper/*.pdf
 paper/*.docx
+article.py
+paper/Fig2.*
+results/examples.csv
+results/dynamics.csv
