@@ -1,0 +1,64 @@
+id,topic,pmid,doi,authors,title,journal,volume,pages,year
+1,Endogenous rhythms,35212266,10.1007/s12038-021-00251-6,"Peercy BE, Sherman AS",Do oscillations in pancreatic islets require pacemaker cells?,J Biosci,47,14,2022
+2,Endogenous rhythms,35300967,10.1016/j.bpj.2022.03.015,Marinelli I et al.,Oscillations in K(ATP) conductance drive slow calcium oscillations in pancreatic β-cells.,Biophys J,121,1449-1464,2022
+3,Endogenous rhythms,31563790,10.1016/j.ceca.2019.102081,Scarl RT et al.,Intact pancreatic islets and dispersed beta-cells both generate intracellular calcium oscillations but differ in their responsiveness to glucose.,Cell Calcium,83,102081,2019
+4,Endogenous rhythms,23921138,10.1152/ajpendo.00046.2013,Ren J et al.,Slow oscillations of KATP conductance in mouse pancreatic islets provide support for electrical bursting driven by metabolic oscillations.,Am J Physiol Endocrinol Metab,305,E805-17,2013
+5,Endogenous rhythms,25698909,10.1137/130920198,Watts M et al.,Calcium and Metabolic Oscillations in Pancreatic Islets: Who's Driving the Bus?*,SIAM J Appl Dyn Syst,13,683-703,2014
+6,Endogenous rhythms,16815907,10.1529/biophysj.106.087296,Nunemaker CS et al.,Glucose modulates [Ca2+]i oscillations in pancreatic islets via ionic and glycolytic mechanisms.,Biophys J,91,2082-2096,2006
+7,Endogenous rhythms,15347584,10.1529/biophysj.104.049262,Bertram R et al.,Calcium and glycolysis mediate multiple bursting modes in pancreatic islets.,Biophys J,87,3074-3087,2004
+8,Endogenous rhythms,15294427,10.1016/j.bulm.2003.12.005,"Bertram R, Sherman A",A calcium-based phantom bursting model for pancreatic islets.,Bull Math Biol,66,1313-1344,2004
+9,Endogenous rhythms,15545708,10.1385/endo:25:1:61,"Nunemaker CS, Satin LS",Comparison of metabolic oscillations from mouse pancreatic beta cells and islets.,Endocrine,25,61-67,2004
+10,Endogenous rhythms,1876486,10.1007/bf00550880,Santos RM et al.,Widespread synchronous [Ca2+]i oscillations due to bursting electrical activity in single pancreatic islets.,Pflugers Arch,418,417-422,1991
+11,Forcing and entrainment,36223522,10.1152/ajpendo.00123.2022,Bruce N et al.,Coordination of pancreatic islet rhythmic activity by delayed negative feedback.,Am J Physiol Endocrinol Metab,323,E492-E502,2022
+12,Forcing and entrainment,26211670,10.1039/c5ib00156k,Dhumpa R et al.,Measurement of the entrainment window of islets of Langerhans by microfluidic delivery of a chirped glucose waveform.,Integr Biol (Camb),7,1061-1067,2015
+13,Forcing and entrainment,23823221,10.1016/j.bpj.2013.05.036,Pedersen MG et al.,Complex patterns of metabolic and Ca²⁺ entrainment in pancreatic islets by oscillatory glucose.,Biophys J,105,29-39,2013
+14,Forcing and entrainment,25474044,10.1039/c4lc01360c,Yi L et al.,Integrated perfusion and separation systems for entrainment of insulin secretion from islets of Langerhans.,Lab Chip,15,823-832,2015
+15,Forcing and entrainment,20617825,10.1021/ac101461x,Zhang X et al.,Microfluidic system for generation of sinusoidal glucose waveforms for entrainment of islets of Langerhans.,Anal Chem,82,6704-6711,2010
+16,Forcing and entrainment,15126238,10.1152/ajpendo.00069.2004,"Zarkovic M, Henquin JC",Synchronization and entrainment of cytoplasmic Ca2+ oscillations in cell clusters prepared from single or multiple mouse pancreatic islets.,Am J Physiol Endocrinol Metab,287,E340-7,2004
+17,Forcing and entrainment,12098223,10.1016/s0143-4160(02)00034-9,Squires PE et al.,Co-ordinated Ca(2+)-signalling within pancreatic islets: does beta-cell entrainment require a secreted messenger.,Cell Calcium,31,209-219,2002
+18,Forcing and entrainment,27788129,10.1371/journal.pcbi.1005143,McKenna JP et al.,Glucose Oscillations Can Activate an Endogenous Oscillator in Pancreatic Islets.,PLoS Comput Biol,12,e1005143,2016
+19,Islet networks,36084321,10.2337/db22-0004,Gosak M et al.,"Ca2+ Oscillations, Waves, and Networks in Islets From Human Donors With and Without Type 2 Diabetes.",Diabetes,71,2584-2596,2022
+20,Islet networks,29661799,10.1530/jme-18-0011,"Nasteska D, Hodson DJ",The role of beta cell heterogeneity in islet function and insulin release.,J Mol Endocrinol,61,R43-R60,2018
+21,Islet networks,33833686,10.3389/fphys.2021.612233,Zmazek J et al.,Assessing Different Temporal Scales of Calcium Dynamics in Networks of Beta Cell Populations.,Front Physiol,12,612233,2021
+22,Islet networks,34280052,10.1152/ajpendo.00043.2021,Stožer A et al.,"Glucose-dependent activation, activity, and deactivation of beta cell networks in acute mouse pancreas tissue slices.",Am J Physiol Endocrinol Metab,321,E305-E323,2021
+23,Islet networks,31753287,10.1016/j.bpj.2019.10.037,Dwulet JM et al.,How Heterogeneity in Glucokinase and Gap-Junction Coupling Determines the Islet [Ca2+] Response.,Biophys J,117,2188-2203,2019
+24,Islet networks,25468351,10.1016/j.bpj.2014.10.048,Benninger RK et al.,Intrinsic islet heterogeneity and gap junction coupling determine spatiotemporal Ca²⁺ wave dynamics.,Biophys J,107,2723-2733,2014
+25,Islet networks,27249943,10.1063/1.4949020,"Cappon G, Pedersen MG",Heterogeneity and nearest-neighbor coupling can explain small-worldness and wave properties in pancreatic islets.,Chaos,26,053103,2016
+26,Islet networks,18805925,10.1529/biophysj.108.140863,Benninger RK et al.,Gap junction coupling and calcium waves in the pancreatic islet.,Biophys J,95,5048-5061,2008
+27,Islet networks,15919802,10.2337/diabetes.54.6.1798,Ravier MA et al.,"Loss of connexin36 channels alters beta-cell coupling, islet synchronization of glucose-induced Ca2+ and insulin oscillations, and basal insulin release.",Diabetes,54,1798-1807,2005
+28,Islet networks,15834002,10.1529/biophysj.104.055681,"Pedersen MG, Bertram R, Sherman A",Intra- and inter-islet synchronization of metabolically driven insulin secretion.,Biophys J,89,107-119,2005
+29,Islet networks,38739680,10.1371/journal.pcbi.1012130,Šterk M et al.,Network representation of multicellular activity in pancreatic islets: Technical considerations for functional connectivity analysis.,PLoS Comput Biol,20,e1012130,2024
+30,Islet networks,38018905,10.7554/elife.83147,Briggs JK et al.,β-cell intrinsic dynamics rather than gap junction structure dictates subpopulations in the islet functional network.,Elife,12,e83147,2023
+31,Calcium decoding,24269537,10.1016/j.bbagen.2013.11.015,"Smedler E, Uhlén P",Frequency decoding of calcium oscillations.,Biochim Biophys Acta,1840,964-969,2014
+32,Calcium decoding,32350390,10.1038/s41380-020-0717-5,Glaser T et al.,ATP and spontaneous calcium oscillations control neural stem cell fate determination in Huntington's disease: a novel approach for cell clock research.,Mol Psychiatry,26,2633-2650,2021
+33,Calcium decoding,28497293,10.1007/s11538-017-0286-1,"Yildirim V, Bertram R",Calcium Oscillation Frequency-Sensitive Gene Regulation and Homeostatic Compensation in Pancreatic β-Cells.,Bull Math Biol,79,1295-1324,2017
+34,Calcium decoding,25004162,10.1371/journal.pone.0101188,"Samanta K, Douglas S, Parekh AB","Mitochondrial calcium uniporter MCU supports cytoplasmic Ca2+ oscillations, store-operated Ca2+ entry and Ca2+-dependent gene expression in response to receptor stimulation.",PLoS One,9,e101188,2014
+35,Calcium decoding,19889372,10.1016/j.cub.2009.08.051,"Mancarella S, Wang Y, Gill DL",Calcium signals: STIM dynamics mediate spatially unique oscillations.,Curr Biol,19,R950-2,2009
+36,Calcium decoding,18783168,10.1007/978-0-387-09794-7_1,Thul R et al.,Calcium oscillations.,Adv Exp Med Biol,641,1-27,2008
+37,Calcium decoding,20348098,10.1074/jbc.m109.066704,Vukcevic M et al.,Frequent calcium oscillations lead to NFAT activation in human immature dendritic cells.,J Biol Chem,285,16003-16011,2010
+38,Calcium decoding,11162853,10.1054/ceca.2000.0179,"Tompa P, Töth-Boconádi R, Friedrich P",Frequency decoding of fast calcium oscillations by calpain.,Cell Calcium,29,161-170,2001
+39,Temporal signalling,38689013,10.1038/s41556-024-01413-y,Xin T et al.,Oncogenic Kras induces spatiotemporally specific tissue deformation through converting pulsatile into sustained ERK activation.,Nat Cell Biol,26,859-867,2024
+40,Temporal signalling,40057610,10.1038/s41598-025-92424-8,"Givré A, Colman-Lerner A, Ponce Dawson S",Amplitude and frequency encoding result in qualitatively distinct informational landscapes in cell signaling.,Sci Rep,15,8075,2025
+41,Temporal signalling,38834572,10.1038/s41540-024-00389-7,Bennett JJR et al.,Low-frequency ERK and Akt activity dynamics are predictive of stochastic cell division events.,NPJ Syst Biol Appl,10,65,2024
+42,Temporal signalling,37301878,10.1038/s41598-023-36424-6,Toyooka Y et al.,Generation of pulsatile ERK activity in mouse embryonic stem cells is regulated by Raf activity.,Sci Rep,13,9465,2023
+43,Temporal signalling,38096821,10.1016/j.cub.2023.11.044,Qian W et al.,Pulses of RhoA signaling stimulate actin polymerization and flow in protrusions to drive collective cell migration.,Curr Biol,34,245-259.e8,2024
+44,Temporal signalling,39128915,10.1038/s41540-024-00413-w,Szischik CL et al.,Transient frequency preference responses in cell signaling systems.,NPJ Syst Biol Appl,10,86,2024
+45,Temporal signalling,35175328,10.1242/dev.199710,Raina D et al.,Intermittent ERK oscillations downstream of FGF in mouse embryonic stem cells.,Development,149,dev199710,2022
+46,Temporal signalling,35606060,10.1016/bs.ctdb.2022.02.011,"Bosman SL, Sonnen KF",Signaling oscillations in embryonic development.,Curr Top Dev Biol,149,341-372,2022
+47,Temporal signalling,36130445,10.1016/j.ceb.2022.102130,"Casani-Galdon P, Garcia-Ojalvo J",Signaling oscillations: Molecular mechanisms and functional roles.,Curr Opin Cell Biol,78,102130,2022
+48,Cell shape,40233771,10.1088/1478-3975/adcd37,"Cunningham C, Sun B",Representation of high-dimensional cell morphology and morphodynamics in 2D latent space.,Phys Biol,22,,2025
+49,Cell shape,40395858,10.1016/j.mbm.2024.100064,"Pratiwi L, Elisa E, Sutanto H",Probing the protrusions: lamellipodia and filopodia in cancer invasion and beyond.,Mechanobiol Med,2,100064,2024
+50,Cell shape,34650167,10.1038/s41598-021-99902-9,Eddy CZ et al.,Morphodynamics facilitate cancer cells to navigate 3D extracellular matrix.,Sci Rep,11,20434,2021
+51,Cell shape,37321214,10.1016/j.devcel.2023.05.013,"Leineweber WD, Fraley SI",Adhesion tunes speed and persistence by coordinating protrusions and extracellular matrix remodeling.,Dev Cell,58,1414-1428.e4,2023
+52,Cell shape,38510137,10.1016/j.isci.2024.109440,Ramella M et al.,Dual specificity kinase DYRK3 regulates cell migration by influencing the stability of protrusions.,iScience,27,109440,2024
+53,Imaging and tracking,37202537,10.1038/s41592-023-01879-y,Maška M et al.,The Cell Tracking Challenge: 10 years of objective benchmarking.,Nat Methods,20,1010-1020,2023
+54,Imaging and tracking,24526711,10.1093/bioinformatics/btu080,Maška M et al.,A benchmark for comparison of cell tracking algorithms.,Bioinformatics,30,1609-1617,2014
+55,Imaging and tracking,40920883,10.1371/journal.pone.0319532,VandeLoo AD et al.,SAMCell: Generalized label-free biological cell segmentation with segment anything.,PLoS One,20,e0319532,2025
+56,Imaging and tracking,40560714,10.1109/tmi.2025.3583148,"Kaiser T, Schier M, Rosenhahn B",Cell Tracking According to Biological Needs-Strong Mitosis-Aware Multi- Hypothesis Tracker With Aleatoric Uncertainty.,IEEE Trans Med Imaging,44,4826-4840,2025
+57,Imaging and tracking,42186462,10.1007/978-3-032-05162-2_9,Karami M et al.,Bayesian Transformers and Higher-Order Graph Matching for Cell Tracking in Serial Tissue Sections.,Med Image Comput Comput Assist Interv,15971,87-97,2026
+58,Imaging and tracking,38532015,10.1038/s41592-024-02233-6,Ma J et al.,The multimodality cell segmentation challenge: toward universal solutions.,Nat Methods,21,1103-1113,2024
+59,Imaging and tracking,39385997,10.1016/j.csbj.2024.09.002,Peng B et al.,Practical guidelines for cell segmentation models under optical aberrations in microscopy.,Comput Struct Biotechnol J,26,23-39,2024
+60,Time series,39117154,10.1016/j.jneumeth.2024.110245,Carvalho-Moreira JP et al.,CircadiPy: An open-source toolkit for analyzing chronobiology time series.,J Neurosci Methods,411,110245,2024
+61,Time series,35610418,10.1007/978-1-0716-2249-0_3,"Schmal C, Mönke G, Granada AE",Analysis of Complex Circadian Time Series Data Using Wavelets.,Methods Mol Biol,2482,35-54,2022
+62,Time series,34175927,10.1093/bioinformatics/btab476,"Ness-Cohn E, Braun R",TimeCycle: topology inspired method for the detection of cycling transcripts in circadian time-series data.,Bioinformatics,37,4405-4413,2021
+63,Time series,34999171,10.1016/j.biosystems.2021.104590,"Walczak M, Marszalek W, Sadecki J",Identification of Ca2+ oscillations with the 0-1 test for periodic and chaotic time-series: One- and two-parameter bifurcations.,Biosystems,212,104590,2022

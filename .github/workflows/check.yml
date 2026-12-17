@@ -1,0 +1,19 @@
+name: Formal and numerical checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests.cjs
+      - run: node legacy/test.cjs
+      - run: sudo apt-get update -qq && sudo apt-get install -y elan
+      - run: elan toolchain install "$(cat lean-toolchain)"
+      - run: lean -DwarningAsError=true formal/Pulse.lean
+      - run: python -m unittest discover tests
