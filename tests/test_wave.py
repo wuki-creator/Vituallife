@@ -41,3 +41,11 @@ class WaveResults(unittest.TestCase):
         self.assertEqual(len(rows('virtual')),40)
         self.assertEqual(len(rows('population')),56)
         self.assertTrue(all(float(r['fraction_changed'])==0 for r in rows('virtual') if r["action"]=='untouched'))
+
+    def test_absorbing_lineages(self):
+        data=rows('commitment')
+        self.assertEqual(len(data),120)
+        for r in data:
+            for p in ('','sim'):
+                self.assertAlmostEqual(float(r[p+'U'])+float(r[p+'C']),128+float(r[p+'V']))
+                self.assertGreaterEqual(float(r[p+'C']),0)

@@ -98,6 +98,30 @@ theorem invisible_change :
     fate adjacent .sustained = fate ⟨0,0,1,1⟩ .sustained ∧
     fate adjacent .isolated = fate ⟨0,0,1,1⟩ .isolated := by decide
 
+-- Toy absorbing transition. Weights are integers out of 20. One precursor
+-- either commits irreversibly, divides into two precursors, or stays.
+def cw (s : Trace) : Int := min 3 (max 0 (fate s .sustained))
+def bw (s : Trace) : Int := min 2 (max 0 (fate s .isolated))
+def sw (s : Trace) : Int := 20 - cw s - bw s
+theorem stochastic (s : Trace) :
+    0 ≤ cw s ∧ 0 ≤ bw s ∧ 0 ≤ sw s ∧ cw s + bw s + sw s = 20 := by
+  unfold sw cw bw
+  omega
+-- Expected committed and precursor counts multiplied by 20.
+def next20 (s : Trace) (committed precursor : Int) : Int × Int :=
+  (20*committed + cw s*precursor, (sw s + 2*bw s)*precursor)
+theorem terminal_is_absorbing (s : Trace) (n : Int) :
+    next20 s n 0 = (20*n,0) := by simp [next20]
+theorem distinct_fates (n : Int) (hn : 0 < n) :
+    (next20 adjacent 0 n).1 > (next20 split 0 n).1 ∧
+    (next20 adjacent 0 n).2 < (next20 split 0 n).2 := by
+  have a : cw adjacent = 1 := by decide
+  have b : bw adjacent = 0 := by decide
+  have c : cw split = 0 := by decide
+  have d : bw split = 2 := by decide
+  simp only [next20, sw, a, b, c, d]
+  omega
+
 -- Signed fixed-point spatial phase coordinates, with the same scale
 -- absorbed into both readouts. w includes spatial and type coupling.
 structure Source where
@@ -125,4 +149,6 @@ end Wave
 #print axioms Wave.representation
 #print axioms Wave.threshold_cross
 #print axioms Wave.change_spacing
+#print axioms Wave.stochastic
+#print axioms Wave.distinct_fates
 #print axioms Wave.field_equivalence
