@@ -1,0 +1,48 @@
+name: Shared response geometry
+on:
+  push:
+    paths:
+      - formal/SharedGeometry.lean
+      - .github/workflows/geometry.yml
+      - lean-toolchain
+  pull_request:
+    paths:
+      - formal/SharedGeometry.lean
+      - .github/workflows/geometry.yml
+      - lean-toolchain
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/mathlib4
+          ref: f897ebcf72cd16f89ab4577d0c826cd14afaafc7
+          path: .mathlib
+          persist-credentials: false
+      - name: Prepare Lean and the imported Mathlib modules
+        working-directory: .mathlib
+        run: |
+          test "$(cat ../lean-toolchain)" = "$(cat lean-toolchain)"
+          sudo apt-get update -qq && sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lake exe cache get Mathlib.Analysis.InnerProductSpace.PiL2 Mathlib.Analysis.InnerProductSpace.LinearMap Mathlib.Tactic.Linarith Mathlib.Tactic.Ring
+      - name: Check proofs and report dependencies
+        working-directory: .mathlib
+        run: |
+          set -o pipefail
+          if ! lake env lean -DwarningAsError=true ../formal/SharedGeometry.lean 2>&1 | tee "$RUNNER_TEMP/geometry.log"; then
+            python3 - <<'PY'
+          import os, pathlib
+          log = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'geometry.log').read_text()
+          print("::error file=formal/SharedGeometry.lean::" + log[:5500].replace('%','%25').replace('\n','%0A'))
+          PY
+            exit 1
+          fi
+          ! grep -q 'sorryAx' "$RUNNER_TEMP/geometry.log"
