@@ -34,3 +34,6 @@ wave/results/profile_index.csv
 wave/results/drug_groups.csv
 wave/results/summary.pdf
 wave/results/summary.svg
+joint/results/*.npz
+joint/figures/*.pdf
+joint/figures/*.svg
