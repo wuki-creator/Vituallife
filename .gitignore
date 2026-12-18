@@ -37,3 +37,9 @@ wave/results/summary.svg
 joint/results/*.npz
 joint/figures/*.pdf
 joint/figures/*.svg
+fusion/figures/*.pdf
+fusion/figures/*.svg
+fusion/results/*_weights.csv
+!fusion/results/strict_weights.csv
+fusion/results/*_verification.csv
+fusion/results/*_bands.csv
