@@ -29,3 +29,6 @@ extensions/figures/*
 extensions/results/controls.csv
 extensions/results/heterogeneity.csv
 node_modules/
+wave/results/*.npz
+wave/results/profile_index.csv
+wave/results/drug_groups.csv

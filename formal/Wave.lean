@@ -72,6 +72,20 @@ theorem threshold_cross {I : Type} (x : I → Trace) (drug : I → Trace → Tra
   rw [pre, post]
   decide
 
+-- A family of interventions moves the third activation to the second slot.
+-- Its amplitude may vary. An adjacent pair replaces two isolated samples.
+theorem change_spacing (a b : Int) (ha : 0 < a) (hb : 0 < b) :
+    fate ⟨a,b,0,0⟩ .load = fate ⟨a,0,b,0⟩ .load ∧
+    fate ⟨a,b,0,0⟩ .sustained = 1 ∧ fate ⟨a,0,b,0⟩ .sustained = 0 ∧
+    fate ⟨a,b,0,0⟩ .isolated = 0 ∧ fate ⟨a,0,b,0⟩ .isolated = 2 := by
+  simp [fate, pair, solo, on, ha, hb]
+
+-- Without a known decoder, observed endpoints do not identify the stimulus.
+theorem amplitude_blind (a b : Int) (ha : 0 < a) (hb : 0 < b) :
+    fate ⟨a,b,0,0⟩ .sustained = fate adjacent .sustained ∧
+    fate ⟨a,b,0,0⟩ .isolated = fate adjacent .isolated := by
+  simp [adjacent, fate, pair, solo, on, ha, hb]
+
 -- Same spectral power for a reversed trace but different temporal readout.
 def power (s : Trace) : Int × Int × Int :=
   let z := spectrum s
@@ -110,4 +124,5 @@ end Wave
 #print axioms Wave.inverse
 #print axioms Wave.representation
 #print axioms Wave.threshold_cross
+#print axioms Wave.change_spacing
 #print axioms Wave.field_equivalence
