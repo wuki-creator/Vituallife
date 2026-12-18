@@ -1,0 +1,113 @@
+import Init
+
+/- Four-sample integer signals. A finite encoding of histories, not a physical
+   quantum state. The examples specify a toy cell, not a biological axiom. -/
+namespace Wave
+
+structure Trace where
+  a : Int
+  b : Int
+  c : Int
+  d : Int
+  deriving DecidableEq, Repr
+
+-- Real DFT coordinates: DC, Re(X1), Im(X1), Nyquist. X3 = conjugate X1.
+def spectrum (s : Trace) : Trace :=
+  ⟨s.a+s.b+s.c+s.d, s.a-s.c, s.d-s.b, s.a-s.b+s.c-s.d⟩
+def synth4 (z : Trace) : Trace :=
+  ⟨z.a + z.d + 2*z.b, z.a - z.d - 2*z.c,
+   z.a + z.d - 2*z.b, z.a - z.d + 2*z.c⟩
+def decode (z : Trace) : Trace :=
+  let t := synth4 z
+  ⟨t.a/4,t.b/4,t.c/4,t.d/4⟩
+theorem inverse (s : Trace) : decode (spectrum s) = s := by
+  cases s
+  simp only [decode,synth4,spectrum,Trace.mk.injEq]
+  exact ⟨by omega,by omega,by omega,by omega⟩
+theorem unique (x y : Trace) (h : spectrum x = spectrum y) : x = y := by
+  rw [← inverse x, ← inverse y, h]
+
+-- Fixed context: any deterministic readout of these four samples factors
+-- through the full spectrum. Extra context is carried unchanged.
+theorem representation {C A : Type} (readout : C → Trace → A) :
+    ∃ g : C → Trace → A, ∀ c s, g c (spectrum s) = readout c s := by
+  exact ⟨fun c z => readout c (decode z), fun c s => by simp only [inverse]⟩
+
+inductive Endpoint where
+  | sustained | isolated | load | memory
+  deriving DecidableEq
+
+-- Non-circular temporal order. At threshold 1, a neighboring on pair counts
+-- as one sustained event. An on sample with both neighbors off is isolated.
+def on (v : Int) : Int := if 0 < v then 1 else 0
+def pair (x y : Int) : Int := on x * on y
+def solo (x y z : Int) : Int := (1 - on x)*on y*(1 - on z)
+def fate (s : Trace) : Endpoint → Int
+  | .sustained => pair s.a s.b + pair s.b s.c + pair s.c s.d
+  | .isolated => solo 0 s.a s.b + solo s.a s.b s.c + solo s.b s.c s.d + solo s.c s.d 0
+  | .load => s.a + s.b + s.c + s.d
+  | .memory => s.a + 2*s.b + 4*s.c + 8*s.d
+
+def adjacent : Trace := ⟨1,1,0,0⟩
+def split : Trace := ⟨1,0,1,0⟩
+theorem equal_load_distinct_readouts :
+    fate adjacent .load = fate split .load ∧
+    fate adjacent .sustained > fate split .sustained ∧
+    fate adjacent .isolated < fate split .isolated := by decide
+
+-- A one-site change detects a tensor difference, even for arbitrary
+-- index types such as experimental condition x cell x time window.
+def tensor {I : Type} (x : I → Trace) (i : I) (k : Endpoint) := fate (x i) k
+theorem intervention {I : Type} (x : I → Trace) (drug : I → Trace → Trace)
+    (i : I) (k : Endpoint) (h : fate (drug i (x i)) k ≠ fate (x i) k) :
+    tensor (fun j => drug j (x j)) ≠ tensor x := by
+  intro e
+  exact h (congrFun (congrFun e i) k)
+
+-- A concrete sufficient condition with no assumption on readout values.
+theorem threshold_cross {I : Type} (x : I → Trace) (drug : I → Trace → Trace)
+    (i : I) (pre : x i = split) (post : drug i split = adjacent) :
+    tensor (fun j => drug j (x j)) ≠ tensor x := by
+  apply intervention x drug i .sustained
+  rw [pre, post]
+  decide
+
+-- Same spectral power for a reversed trace but different temporal readout.
+def power (s : Trace) : Int × Int × Int :=
+  let z := spectrum s
+  (z.a*z.a, z.b*z.b + z.c*z.c, z.d*z.d)
+theorem lost_order :
+    power adjacent = power ⟨0,0,1,1⟩ ∧
+    fate adjacent .memory ≠ fate ⟨0,0,1,1⟩ .memory := by decide
+theorem invisible_change :
+    spectrum adjacent ≠ spectrum ⟨0,0,1,1⟩ ∧
+    fate adjacent .sustained = fate ⟨0,0,1,1⟩ .sustained ∧
+    fate adjacent .isolated = fate ⟨0,0,1,1⟩ .isolated := by decide
+
+-- Signed fixed-point spatial phase coordinates, with the same scale
+-- absorbed into both readouts. w includes spatial and type coupling.
+structure Source where
+  w : Int
+  re : Int
+  im : Int
+def scalar : List Source → Int
+  | [] => 0
+  | j::js => j.w*j.im + scalar js
+def complexField : List Source → Int × Int
+  | [] => (0,0)
+  | j::js => (j.w*j.re + (complexField js).1, j.w*j.im + (complexField js).2)
+theorem projection (js : List Source) : (complexField js).2 = scalar js := by
+  induction js with
+  | nil => rfl
+  | cons j js ih => simp only [complexField,scalar,ih]
+-- rx represents the receiver cosine. tx and ty absorb the normalization.
+def drift (rx tx ty f : Int) := (rx*tx*f, rx*ty*f)
+theorem field_equivalence (js : List Source) (rx tx ty : Int) :
+    drift rx tx ty (complexField js).2 = drift rx tx ty (scalar js) := by
+  rw [projection]
+end Wave
+
+#print axioms Wave.inverse
+#print axioms Wave.representation
+#print axioms Wave.threshold_cross
+#print axioms Wave.field_equivalence
