@@ -8,7 +8,7 @@ All statements concern exact real arithmetic. The bases are assumptions
 on the decompositions, not hypotheses equating the learned predictors. -/
 
 noncomputable section
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace
 
 namespace SharedGeometry
 
@@ -94,6 +94,23 @@ theorem shared_512 (W M : OrthonormalBasis (Fin 512) ℝ Panel) (x y : Panel) :
 section GraphPenalty
 variable (L : E →ₗ[ℝ] E)
 
+/-- A diagonal multiplier in [0,2] has operator norm at most two.
+This discharges the norm hypothesis used by graph_topology. -/
+theorem bound_of_modes (W : OrthonormalBasis ι ℝ E) (ω : ι → ℝ)
+    (spec : ∀ i, 0 ≤ ω i ∧ ω i ≤ 2)
+    (diag : ∀ x i, W.repr (L x) i = ω i * W.repr x i) (x : E) :
+    ‖L x‖ ≤ 2 * ‖x‖ := by
+  have sq : ‖L x‖ ^ 2 ≤ 4 * ‖x‖ ^ 2 := by
+    rw [← W.repr.norm_map (L x), ← W.repr.norm_map x,
+        EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq, Finset.mul_sum]
+    apply Finset.sum_le_sum
+    intro i _
+    rw [diag, norm_mul, mul_pow, Real.norm_eq_abs, sq_abs]
+    have hi : ω i ^ 2 ≤ 4 := by
+      nlinarith only [mul_self_le_mul_self (spec i).1 (spec i).2]
+    exact mul_le_mul_of_nonneg_right hi (sq_nonneg _)
+  nlinarith only [sq, norm_nonneg (L x), norm_nonneg x]
+
 /-- Squared distance, not itself a metric. The metric is its square root. -/
 def energy (x y : E) : ℝ := dist x y ^ 2 + ‖L (x-y)‖ ^ 2
 
@@ -139,7 +156,7 @@ end GraphPenalty
 
 /-- Pullback to any model's latent states separates points exactly for an
 injective decoder. The other pseudometric laws come from the target metric. -/
-theorem separates_iff {Z : Type} (f : Z → E) :
+theorem separates_iff {Z Y : Type} [MetricSpace Y] (f : Z → Y) :
     (∀ x y, dist (f x) (f y) = 0 → x = y) ↔ Function.Injective f := by
   constructor
   · intro h x y he
@@ -152,6 +169,25 @@ theorem masked_collision :
     ∃ x y : ℝ × ℝ, x ≠ y ∧ dist x.1 y.1 = 0 := by
   exact ⟨(0,0), (0,1), by simp, dist_self _⟩
 
+section Observations
+variable {Z Y : Type} (f : Z → Y)
+
+/-- Identify any two states with exactly the same readout. -/
+def observed : Quotient (Setoid.ker f) → Y :=
+  Quotient.lift f (fun _ _ h => h)
+
+theorem observed_injective : Function.Injective (observed f) := by
+  intro a b
+  refine Quotient.inductionOn₂ a b ?_
+  intro x y h
+  exact Quotient.sound (show Setoid.ker f x y from h)
+
+/-- A genuine metric on observable classes, even if the latent state is hidden. -/
+def observationMetric [MetricSpace Y] : MetricSpace (Quotient (Setoid.ker f)) :=
+  MetricSpace.induced (observed f) (observed_injective f) inferInstance
+
+end Observations
+
 /-- Residual r = truth - MagAOP, direction d = Wave - MagAOP.
 This is a squared-error identity, not a statement about Pearson correlation. -/
 theorem loss_expansion (r d : E) (a : ℝ) :
@@ -162,13 +198,18 @@ theorem loss_expansion (r d : E) (a : ℝ) :
 
 theorem blend_improves_iff (r d : E) {a : ℝ} (ha : 0 < a) :
     ‖r - a • d‖ ^ 2 < ‖r‖ ^ 2 ↔ a * ‖d‖^2 < 2 * ⟪r,d⟫_ℝ := by
-  rw [loss_expansion]
+  have hd : ‖r - a • d‖ ^ 2 - ‖r‖ ^ 2 = a * (a * ‖d‖^2) - a * (2 * ⟪r,d⟫_ℝ) := by
+    rw [loss_expansion]
+    ring
   constructor
   · intro h
-    apply lt_of_mul_lt_mul_left _ ha.le
-    linarith only [h]
+    have hh := sub_neg.mpr h
+    rw [hd] at hh
+    exact lt_of_mul_lt_mul_left (sub_neg.mp hh) ha.le
   · intro h
-    linarith only [mul_lt_mul_of_pos_left h ha]
+    apply sub_neg.mp
+    rw [hd]
+    exact sub_neg.mpr (mul_lt_mul_of_pos_left h ha)
 
 end SharedGeometry
 
@@ -182,8 +223,11 @@ end SharedGeometry
 #print axioms SharedGeometry.equal_iff_intertwine
 #print axioms SharedGeometry.shared_512
 #print axioms SharedGeometry.graph_bounds
+#print axioms SharedGeometry.bound_of_modes
 #print axioms SharedGeometry.graph_topology
 #print axioms SharedGeometry.separates_iff
 #print axioms SharedGeometry.masked_collision
+#print axioms SharedGeometry.observed_injective
+#print axioms SharedGeometry.observationMetric
 #print axioms SharedGeometry.loss_expansion
 #print axioms SharedGeometry.blend_improves_iff
