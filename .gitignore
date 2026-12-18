@@ -43,3 +43,5 @@ fusion/results/*_weights.csv
 !fusion/results/strict_weights.csv
 fusion/results/*_verification.csv
 fusion/results/*_bands.csv
+nextcell/figures/*.pdf
+nextcell/figures/*.svg
